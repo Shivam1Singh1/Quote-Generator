@@ -1,0 +1,297 @@
+/* Theme tokens, all measured against WCAG 2.1 AA: accent 4.92:1 light and 7.69:1 dark, muted 5.69:1 light and 6.68:1 dark, --border-interactive split from the decorative --line to meet the 3:1 control-boundary rule. */
+:root {
+    --bg: #eef1fe;
+    --bg-blob-a: rgba(93, 142, 255, 0.40);
+    --bg-blob-b: rgba(168, 134, 255, 0.32);
+    --card: #ffffff;
+    --text: #141a2e;
+    --muted: #5c6684;
+    --accent: #1a6fd4;
+    --accent-ink: #ffffff;
+    --line: #e4e8f2;
+    --border-interactive: #808aa6;
+    --card-border: rgba(20, 26, 46, 0.08);
+    --shadow: 0 1px 2px rgba(16, 24, 48, 0.06), 0 12px 24px -12px rgba(16, 24, 48, 0.18), 0 32px 64px -32px rgba(16, 24, 48, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #0b1020;
+        --bg-blob-a: rgba(63, 118, 255, 0.30);
+        --bg-blob-b: rgba(142, 102, 255, 0.24);
+        --card: #151b33;
+        --text: #eef1f9;
+        --muted: #98a2bf;
+        --accent: #5fa8ff;
+        --accent-ink: #0b1020;
+        --line: #2b3357;
+        --border-interactive: #6b7694;
+        --card-border: rgba(255, 255, 255, 0.09);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 32px -16px rgba(0, 0, 0, 0.6), 0 40px 80px -40px rgba(0, 0, 0, 0.8);
+    }
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: clamp(0.75rem, 4vw, 2rem);
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Two soft colour blobs behind the card. Fixed, so they never add scrollbars. */
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(42rem 42rem at 18% 12%, var(--bg-blob-a), transparent 60%),
+        radial-gradient(38rem 38rem at 85% 88%, var(--bg-blob-b), transparent 60%);
+    animation: drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to { transform: translate3d(2%, 1%, 0) scale(1.08); }
+}
+
+/* Was a fixed 700px box positioned absolutely; it overflowed anything narrower than a laptop. */
+.quote-box {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 46rem;
+    padding: clamp(2rem, 6vw, 3.75rem) clamp(1.75rem, 6vw, 4rem);
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Indeterminate loading bar, visible only while .is-loading is on the card. */
+.progress {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.quote-box.is-loading .progress {
+    opacity: 1;
+}
+
+.progress::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 40%;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: sweep 1.1s ease-in-out infinite;
+}
+
+@keyframes sweep {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(320%); }
+}
+
+/* Decorative glyph clipped into the top-left corner; it used to sit mid-card, colliding with the first line of the quote. */
+.watermark {
+    position: absolute;
+    top: clamp(-1.5rem, -2vw, -0.75rem);
+    left: clamp(-1rem, -1.5vw, -0.5rem);
+    z-index: 0;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: clamp(7rem, 20vw, 11rem);
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.06;
+    pointer-events: none;
+    user-select: none;
+}
+
+.title,
+.quote-body,
+.actions,
+.source {
+    position: relative;
+    z-index: 1;
+}
+
+.title {
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: clamp(1.15rem, 4.5vw, 1.65rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* Short accent rule under the heading, replacing the old full-width border-bottom. */
+.title::after {
+    content: "";
+    display: block;
+    width: 6rem;
+    height: 4px;
+    margin: 1rem auto 0;
+    border-radius: 999px;
+    background: var(--accent);
+}
+
+blockquote {
+    margin: clamp(2.25rem, 7vw, 3.25rem) auto clamp(1.1rem, 3vw, 1.5rem);
+    max-width: 34rem;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-size: clamp(1.1rem, 4.2vw, 1.5rem);
+    line-height: 1.7;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+}
+
+/* The original used `blockquote ::before` with a space, which targets the children, so the marks never appeared. */
+blockquote::before {
+    content: open-quote;
+}
+
+blockquote::after {
+    content: close-quote;
+}
+
+.quote-body.is-fading {
+    animation: fade-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.author {
+    font-size: clamp(0.9rem, 3.4vw, 1.02rem);
+    font-style: italic;
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: clamp(2.25rem, 6vw, 3rem);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.5rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text);
+    background: transparent;
+    /* The original said `rbb(23, 124, 229)`, not a colour function, so the parser dropped the whole declaration. */
+    border: 1px solid var(--border-interactive);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Icons inherit the button text colour, so they re-theme for free. */
+.button__icon {
+    width: 1.05em;
+    height: 1.05em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.button:hover {
+    background: var(--line);
+    border-color: var(--text);
+    transform: translateY(-1px);
+}
+
+.button:active {
+    transform: translateY(0) scale(0.97);
+}
+
+.button--primary {
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 6px 16px -6px var(--accent);
+}
+
+.button--primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    filter: brightness(1.08);
+    box-shadow: 0 10px 22px -8px var(--accent);
+}
+
+.button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+    transform: none;
+    filter: none;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* min-height reserves the line so the card does not jump when the status first appears. */
+.source {
+    min-height: 1.15em;
+    margin-top: 1.6rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.noscript-note {
+    color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop,
+    .quote-box,
+    .quote-body.is-fading,
+    .progress::after {
+        animation: none;
+    }
+
+    .button {
+        transition: none;
+    }
+
+    .button:hover,
+    .button:active {
+        transform: none;
+    }
+}
